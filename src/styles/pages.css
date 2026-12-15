@@ -1,0 +1,188 @@
+.page-header {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 60px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.page-header h1 {
+  font-size: 18px;
+}
+
+.filters {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+}
+
+th,
+td {
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 24px;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 36px;
+  background: #f8f9fa;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+tbody tr:hover td {
+  background: #f8fafc;
+}
+
+tfoot td {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--border);
+  background: #f8f9fa;
+  font-weight: 600;
+}
+
+td strong {
+  font-weight: 500;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+td .field {
+  height: 28px;
+}
+
+.table-area,
+.scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.table-area {
+  background: var(--surface);
+}
+
+/* Overview */
+.overview {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 24px;
+  padding: 20px 24px;
+}
+
+.overview section {
+  flex: 999 1 640px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.overview section:last-child {
+  flex: 1 1 320px;
+}
+
+.overview h2 {
+  margin-bottom: 10px;
+}
+
+.overview table,
+.alerts {
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  background: var(--surface);
+}
+
+.overview td:first-child,
+.overview th:first-child {
+  padding-left: 12px;
+}
+
+.alerts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Load planning */
+.cargo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px 28px;
+}
+
+.cargo-section p {
+  margin-top: -10px;
+}
+
+.cargo-section__row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Settings */
+.settings {
+  flex: 1;
+  overflow: auto;
+  max-width: 760px;
+  padding: 8px 24px;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.setting .field {
+  width: 120px;
+}
+
+.setting input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}

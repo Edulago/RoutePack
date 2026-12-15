@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Environment files may hold secrets
+.env
+.env.*
+!.env.example
+
+# Logs and cache
+*.log
+*.tsbuildinfo
+.vite/
+
+# Editor and system files
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.local

@@ -1,0 +1,182 @@
+:root {
+  --background: #f5f6f7;
+  --surface: #fff;
+  --surface-hover: #f5f7f9;
+  --menu: #18212b;
+  --text: #202a35;
+  --text-muted: #5c6878;
+  --border: #e3e7eb;
+  --border-strong: #c9d0d7;
+  --accent: #2563eb;
+  --accent-dark: #1d4ed8;
+  --accent-light: #eaf1fe;
+  --success: #16845b;
+  --warning: #d99a28;
+  --warning-text: #7a5200;
+  --warning-light: #fbf1dc;
+  --error: #b42318;
+  --radius: 4px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 13px/1.4 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+strong {
+  font-weight: 600;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-dark);
+}
+
+svg {
+  flex: none;
+}
+
+/* Layout */
+.app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.split {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Text helpers */
+.muted {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.block {
+  display: block;
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.push-right {
+  margin-left: auto;
+}
+
+.text-low {
+  color: var(--warning-text);
+}
+
+.text-exceeded {
+  color: var(--error);
+}
+
+.icon-error {
+  color: var(--error);
+}
+
+.icon-warning {
+  color: var(--warning);
+}
+
+.icon-info {
+  color: var(--text-muted);
+}
+
+.message,
+.empty {
+  padding: 14px 24px;
+  color: var(--text-muted);
+  max-width: 760px;
+}
+
+@media (max-width: 860px) {
+  .app {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .split {
+    flex-direction: column;
+  }
+}
