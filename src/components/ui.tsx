@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { Pencil, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Route } from '../domain/types';
 
@@ -43,6 +43,12 @@ export const PageHeader = ({ title, subtitle, children }: PageHeaderProps) => (
     <span className="muted">{subtitle}</span>
     <div className="push-right">{children}</div>
   </header>
+);
+
+export const EditButton = ({ label, onClick }: { label: string; onClick: () => void }) => (
+  <button type="button" className="edit-button" aria-label={label} title="Editar" onClick={onClick}>
+    <Pencil size={14} />
+  </button>
 );
 
 type SelectOption = { value: string; label: string; disabled?: boolean };

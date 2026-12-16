@@ -1,19 +1,22 @@
-import { X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { PackageOpen, X } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { formatTime, formatTimeRange, formatVolume, formatWeight } from '../domain/format';
 import { isLate } from '../domain/summary';
-import type { Order } from '../domain/types';
+import { describePackages } from '../domain/packages';
+import type { Order, RouteSummary } from '../domain/types';
 import { useOperation } from '../state/OperationProvider';
+import { LoadDialog } from './LoadDialog';
 import { OrderRow } from './OrderRow';
 
 type Props = {
   order: Order;
+  summary: RouteSummary;
   number: number;
   /** Stop number in the saved plan; 0 when the stop is new on this route. */
   savedNumber: number;
   arrival: number;
   color: string;
-  /** Also shows weight and time window. */
+  /** Also shows weight, time window and packages. */
   detailed?: boolean;
 };
 
@@ -43,8 +46,9 @@ function ChangeTag({ number, savedNumber }: Pick<Props, 'number' | 'savedNumber'
   return <span className="stop__change">{savedNumber ? `era ${savedNumber}` : 'nova'}</span>;
 }
 
-export function StopRow({ order, number, savedNumber, arrival, color, detailed }: Props) {
+export function StopRow({ order, summary, number, savedNumber, arrival, color, detailed }: Props) {
   const { unassignOrder } = useOperation();
+  const [isEditingLoad, setIsEditingLoad] = useState(false);
 
   return (
     <OrderRow
@@ -59,17 +63,31 @@ export function StopRow({ order, number, savedNumber, arrival, color, detailed }
         detailed ? (
           <DetailedMeasures order={order} arrival={arrival} />
         ) : (
-          <Measure value={<ArrivalTime order={order} arrival={arrival} />} detail={formatVolume(order.volume)} />
+          <Measure value={<ArrivalTime order={order} arrival={arrival} />} detail={formatWeight(order.weight)} />
         )
       }
+      detail={detailed && describePackages(order.items)}
       action={
-        <button
-          className="stop__remove"
-          aria-label={`Remover ${order.customer} da rota`}
-          onClick={() => unassignOrder(order.id)}
-        >
-          <X size={14} />
-        </button>
+        <>
+          {detailed && (
+            <button
+              className="stop__edit"
+              title="Editar carga"
+              aria-label={`Editar carga de ${order.customer}`}
+              onClick={() => setIsEditingLoad(true)}
+            >
+              <PackageOpen size={14} />
+            </button>
+          )}
+          <button
+            className="stop__remove"
+            aria-label={`Remover ${order.customer} da rota`}
+            onClick={() => unassignOrder(order.id)}
+          >
+            <X size={14} />
+          </button>
+          {isEditingLoad && <LoadDialog order={order} summary={summary} onClose={() => setIsEditingLoad(false)} />}
+        </>
       }
     />
   );

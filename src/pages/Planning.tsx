@@ -1,46 +1,93 @@
 import { RefreshCw } from 'lucide-react';
-import { useEffect, useEffectEvent, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ApproveButton } from '../components/ApproveButton';
 import { SaveBar } from '../components/SaveBar';
 import { Metric, Select, toOptions } from '../components/ui';
-import { formatDate, formatNumber, formatPercent } from '../domain/format';
+import { formatDate, formatDuration, formatMoney, formatNumber, formatPercent } from '../domain/format';
 import { calculateTotals } from '../domain/summary';
 import type { RouteSummary } from '../domain/types';
 import { RouteMap } from '../map/RouteMap';
 import { RouteCard } from '../routePanel/RouteCard';
 import { StopDragging } from '../routePanel/StopDragging';
 import { UnassignedGroup } from '../routePanel/UnassignedGroup';
-import { INITIAL_DATE } from '../services';
 import { useOperation } from '../state/OperationProvider';
 
 function PlanningMetrics({ summaries }: { summaries: RouteSummary[] }) {
-  const { vehicles } = useOperation();
+  const { candidateVehicles } = useOperation();
   const totals = calculateTotals(summaries);
 
   return (
-    <div className="metrics compact">
-      <Metric label="Pedidos" value={totals.stops} />
-      <Metric label="Rotas" value={totals.routes} />
-      <Metric
-        label={`Volume, ${formatPercent(totals.occupancy)} ocupado`}
-        value={formatNumber(totals.volume)}
-        unit={`/ ${formatNumber(totals.capacity)} m³`}
-      />
-      <Metric label="Veículos" value={totals.routes} unit={`de ${vehicles.length}`} />
-    </div>
+    <>
+      <div className="metrics main">
+        <Metric label="Distância" value={formatNumber(totals.km)} unit="km" />
+        <Metric label="Tempo" value={formatDuration(totals.duration)} />
+        <Metric label="Custo" value={formatMoney(totals.cost)} />
+      </div>
+      <div className="metrics compact">
+        <Metric label="Paradas" value={totals.stops} />
+        <Metric label="Rotas" value={totals.routes} />
+        <Metric
+          label={`Volume, ${formatPercent(totals.occupancy)} ocupado`}
+          value={formatNumber(totals.volume)}
+          unit={`/ ${formatNumber(totals.capacity)} m³`}
+        />
+        <Metric label="Veículos" value={totals.routes} unit={`de ${candidateVehicles.length}`} />
+      </div>
+    </>
   );
 }
 
-function EmptyDate() {
-  const { date, changeDate } = useOperation();
+const EmptyPlanning = () => (
+  <div className="empty-date">
+    <strong>Este planejamento ainda não tem rotas</strong>
+    <span className="muted">Nenhum pedido coube nos veículos escolhidos.</span>
+    <Link className="button" to="/plannings">
+      Ver planejamentos
+    </Link>
+  </div>
+);
+
+/** Chooses the planning and its version. Blocked while there are changes, which would be lost. */
+function VersionPicker({ children }: { children: ReactNode }) {
+  const { plannings, planning, version, versionNumber, unassignedOrders, changedRouteIds, openVersion } =
+    useOperation();
+  const hasChanges = changedRouteIds.length > 0;
+  if (!planning) return null;
+
   return (
-    <div className="empty-date">
-      <strong>Nenhuma rota em {formatDate(date)}</strong>
-      <span className="muted">Os pedidos desta data ainda não foram importados.</span>
-      <button className="button" onClick={() => changeDate(INITIAL_DATE)}>
-        Voltar para {formatDate(INITIAL_DATE)}
-      </button>
-    </div>
+    <>
+      <div className="panel__row">
+        <Select
+          label="Planejamento"
+          value={planning.id}
+          disabled={hasChanges}
+          options={plannings.map(({ id, name, date }) => ({ value: id, label: `${name}, ${formatDate(date)}` }))}
+          onChange={(id) => openVersion(id, plannings.find((item) => item.id === id)?.versions.length ?? 0)}
+        />
+      </div>
+      <div className="panel__row">
+        {children}
+        <Select
+          label="Versão"
+          value={String(versionNumber)}
+          disabled={hasChanges}
+          options={planning.versions.map(({ number, isApproved }) => ({
+            value: String(number),
+            label: `Versão ${number}${isApproved ? ', aprovada' : ''}`,
+          }))}
+          onChange={(number) => openVersion(planning.id, Number(number))}
+        />
+        {version && (
+          <ApproveButton
+            planningId={planning.id}
+            version={version}
+            unassignedCount={unassignedOrders.length}
+            isDisabled={hasChanges}
+          />
+        )}
+      </div>
+    </>
   );
 }
 
@@ -60,8 +107,7 @@ function useRouteFromUrl() {
 }
 
 export function Planning() {
-  const { date, summaries, unassignedOrders, changedRouteIds, isLoading, changeDate, optimizeRoutes } =
-    useOperation();
+  const { planning, versionNumber, summaries, unassignedOrders, isLoading, optimizeRoutes } = useOperation();
   const [region, setRegion] = useState('');
   useRouteFromUrl();
 
@@ -70,7 +116,6 @@ export function Planning() {
     { value: '', label: 'Todas as regiões' },
     ...toOptions([...new Set(summaries.map(({ route }) => route.region))]),
   ];
-  const hasChanges = changedRouteIds.length > 0;
 
   return (
     <div className="split">
@@ -80,20 +125,13 @@ export function Planning() {
           <button className="button push-right" onClick={() => optimizeRoutes(visibleSummaries)}>
             <RefreshCw size={14} /> Atualizar rotas
           </button>
-          <input
-            type="date"
-            className="field"
-            aria-label="Data da operação"
-            title={hasChanges ? 'Salve ou descarte as alterações antes de trocar a data' : undefined}
-            disabled={hasChanges}
-            value={date}
-            onChange={(event) => event.target.value && changeDate(event.target.value)}
-          />
-          <Select label="Região" value={region} options={regionOptions} onChange={setRegion} />
+          <VersionPicker>
+            <Select label="Região" value={region} options={regionOptions} onChange={setRegion} />
+          </VersionPicker>
         </header>
         <PlanningMetrics summaries={visibleSummaries} />
         {!isLoading && !summaries.length ? (
-          <EmptyDate />
+          <EmptyPlanning />
         ) : (
           <div className="panel__list">
             <StopDragging>
@@ -106,7 +144,11 @@ export function Planning() {
         )}
         <SaveBar />
       </section>
-      <RouteMap summaries={visibleSummaries} unassignedOrders={unassignedOrders} fitKey={`${date}-${region}`} />
+      <RouteMap
+        summaries={visibleSummaries}
+        unassignedOrders={unassignedOrders}
+        fitKey={`${planning?.id}-${versionNumber}-${region}`}
+      />
     </div>
   );
 }

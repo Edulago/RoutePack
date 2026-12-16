@@ -3,9 +3,13 @@ import { SaveBar } from './components/SaveBar';
 import { SideMenu } from './components/SideMenu';
 import { Toast } from './components/Toast';
 import { LoadPlanning } from './pages/LoadPlanning';
+import { OrderPage } from './pages/OrderPage';
 import { Orders } from './pages/Orders';
 import { Overview } from './pages/Overview';
 import { Planning } from './pages/Planning';
+import { PlanningForm } from './pages/PlanningForm';
+import { Plannings } from './pages/Plannings';
+import { Products } from './pages/Products';
 import { Reports } from './pages/Reports';
 import { RouteDetail } from './pages/RouteDetail';
 import { SettingsPage } from './pages/SettingsPage';
@@ -38,6 +42,12 @@ export const App = () => (
           <Route element={<PageLayout />}>
             <Route path="/overview" element={<Overview />} />
             <Route path="/orders" element={<Orders />} />
+            <Route path="/orders/new" element={<OrderPage />} />
+            <Route path="/orders/:orderNumber" element={<OrderPage />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/plannings" element={<Plannings />} />
+            <Route path="/plannings/new" element={<PlanningForm />} />
+            <Route path="/plannings/:planningId" element={<PlanningForm />} />
             <Route path="/load" element={<LoadPlanning />} />
             <Route path="/vehicles" element={<Vehicles />} />
             <Route path="/reports" element={<Reports />} />

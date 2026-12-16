@@ -16,7 +16,7 @@ const DepotRow = ({ icon, text, time }: { icon: ReactNode; text: string; time: n
 export function StopList({ summary, detailed }: { summary: RouteSummary; detailed?: boolean }) {
   const { savedPlan, settings, depot } = useOperation();
   const { route, orders, arrivals, departure, end } = summary;
-  const savedOrderIds = savedPlan[route.id].orderIds;
+  const savedOrderIds = savedPlan.routes[route.id].orderIds;
 
   return (
     <ol className="stop-list">
@@ -25,6 +25,7 @@ export function StopList({ summary, detailed }: { summary: RouteSummary; detaile
         <StopRow
           key={order.id}
           order={order}
+          summary={summary}
           number={index + 1}
           savedNumber={savedOrderIds.indexOf(order.id) + 1}
           arrival={arrivals[index]}

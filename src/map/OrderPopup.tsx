@@ -1,13 +1,16 @@
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, PackageOpen, X } from 'lucide-react';
+import { useState } from 'react';
 import { formatTime, formatTimeRange, formatVolume, formatWeight } from '../domain/format';
+import { describePackages } from '../domain/packages';
 import { isLate } from '../domain/summary';
 import type { Order, RouteSummary } from '../domain/types';
+import { LoadDialog } from '../routePanel/LoadDialog';
 import { useOperation } from '../state/OperationProvider';
 import { project } from '../streetMap/projection';
 import { toScreen, type Size, type Viewport } from './viewport';
 
 const WIDTH = 280;
-const HEIGHT = 225;
+const HEIGHT = 300;
 const MARGIN = 10;
 const MARKER_GAP = 24;
 
@@ -21,6 +24,8 @@ function getPosition(order: Order, viewport: Viewport, size: Size) {
 
 function RouteControls({ order, index, summary }: { order: Order; index: number; summary: RouteSummary }) {
   const { moveStop } = useOperation();
+  const [isEditingLoad, setIsEditingLoad] = useState(false);
+
   return (
     <div className="popup__actions">
       <button className="button small" disabled={index === 0} onClick={() => moveStop(order.id, -1)}>
@@ -33,6 +38,10 @@ function RouteControls({ order, index, summary }: { order: Order; index: number;
       >
         <ArrowDown size={13} /> Depois
       </button>
+      <button className="button small wide" onClick={() => setIsEditingLoad(true)}>
+        <PackageOpen size={13} /> Editar carga
+      </button>
+      {isEditingLoad && <LoadDialog order={order} summary={summary} onClose={() => setIsEditingLoad(false)} />}
     </div>
   );
 }
@@ -62,7 +71,7 @@ export function OrderPopup({ order, summary, viewport, size }: Props) {
       </header>
       <dl>
         <dt>Pedido</dt>
-        <dd>{order.id}</dd>
+        <dd>{order.label}</dd>
         <dt>Volume</dt>
         <dd>{formatVolume(order.volume)}</dd>
         <dt>Chegada</dt>
@@ -74,6 +83,7 @@ export function OrderPopup({ order, summary, viewport, size }: Props) {
         <dt>Janela</dt>
         <dd>{formatTimeRange(order.windowStart, order.windowEnd)}</dd>
       </dl>
+      <p className="popup__load">{describePackages(order.items)}</p>
       {summary && <RouteControls order={order} index={index} summary={summary} />}
     </div>
   );

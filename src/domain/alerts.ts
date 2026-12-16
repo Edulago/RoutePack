@@ -36,10 +36,10 @@ const createLateAlert = ({ route, lateOrders }: RouteSummary): Alert => ({
   link: linkToRoute(route.id),
 });
 
-const createLowOccupancyAlert = ({ route, vehicle, volumeOccupancy }: RouteSummary): Alert => ({
+const createLowOccupancyAlert = ({ route, vehicle, occupancy }: RouteSummary): Alert => ({
   severity: 'warning',
   title: `${route.id} com baixa ocupação`,
-  detail: `${vehicle.code} em ${formatPercent(volumeOccupancy)}`,
+  detail: `${vehicle.code} em ${formatPercent(occupancy)}`,
   action: 'Ajustar',
   link: linkToRoute(route.id),
 });
@@ -47,7 +47,7 @@ const createLowOccupancyAlert = ({ route, vehicle, volumeOccupancy }: RouteSumma
 const createUnassignedAlert = (orders: Order[]): Alert => ({
   severity: 'warning',
   title: `Pedidos não alocados: ${orders.length}`,
-  detail: `${formatVolume(sumBy(orders, (order) => order.volume))} sem veículo definido`,
+  detail: `${formatWeight(sumBy(orders, (order) => order.weight))} sem veículo definido`,
   action: 'Alocar',
   link: linkToStatus('unassigned'),
 });

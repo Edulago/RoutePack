@@ -8,14 +8,14 @@ function dropOnStop(plan: Plan, orderId: string, targetOrderId: string) {
   if (targetOrderId === orderId) return plan;
   const routeId = findRouteOfOrder(plan, targetOrderId);
   if (!routeId) return removeOrder(plan, orderId);
-  return moveOrder(plan, orderId, routeId, plan[routeId].orderIds.indexOf(targetOrderId));
+  return moveOrder(plan, orderId, routeId, plan.routes[routeId].orderIds.indexOf(targetOrderId));
 }
 
 /** On its own route header it becomes the first stop; on another one, the last. */
 function dropOnRoute(plan: Plan, orderId: string, routeId: string | null) {
   if (!routeId) return removeOrder(plan, orderId);
   const isSameRoute = findRouteOfOrder(plan, orderId) === routeId;
-  return moveOrder(plan, orderId, routeId, isSameRoute ? 0 : plan[routeId].orderIds.length);
+  return moveOrder(plan, orderId, routeId, isSameRoute ? 0 : plan.routes[routeId].orderIds.length);
 }
 
 export const dropOrder = (plan: Plan, orderId: string, target: DropTarget) =>
@@ -24,7 +24,7 @@ export const dropOrder = (plan: Plan, orderId: string, target: DropTarget) =>
     : dropOnRoute(plan, orderId, target.routeId);
 
 const getStopNumber = (plan: Plan, routeId: string, orderId: string) =>
-  plan[routeId].orderIds.indexOf(orderId) + 1;
+  plan.routes[routeId].orderIds.indexOf(orderId) + 1;
 
 /** Toast text, or null when the order ended up where it started. */
 export function describeMove(before: Plan, after: Plan, { id, customer }: Order) {

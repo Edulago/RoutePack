@@ -14,7 +14,8 @@ import {
 } from '@dnd-kit/core';
 import { useRef, useState, type ReactNode } from 'react';
 import { describeMove, dropOrder, type DropTarget } from '../domain/dragging';
-import { formatVolume } from '../domain/format';
+import { formatWeight } from '../domain/format';
+import { mergeUnassignedParts } from '../domain/partialLoad';
 import { findRouteOfOrder } from '../domain/plan';
 import type { Order, Plan } from '../domain/types';
 import { useOperation } from '../state/OperationProvider';
@@ -31,7 +32,7 @@ const AUTO_SCROLL = { threshold: { x: 0, y: 0.06 } };
 const DraggedOrder = ({ order }: { order: Order }) => (
   <div className="dragged-order">
     <strong>{order.customer}</strong>
-    <span className="muted">{formatVolume(order.volume)}</span>
+    <span className="muted">{formatWeight(order.weight)}</span>
   </div>
 );
 
@@ -62,6 +63,8 @@ export function StopDragging({ children }: { children: ReactNode }) {
     const order = ordersById[active.id];
     setDraggedOrder(null);
     selectOrder(order.id);
+    const merged = mergeUnassignedParts(plan);
+    if (merged !== plan) changePlan(merged);
     const text = describeMove(initialPlan.current, plan, order);
     if (text) showToast(text, initialPlan.current);
   }

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { LoadNotice } from '../components/LoadNotice';
 import { ProgressBar } from '../components/Occupancy';
 import { RouteTag } from '../components/ui';
-import { formatDuration, formatKm, formatNumber, formatPercent, formatTimeRange, pluralize } from '../domain/format';
+import { formatDuration, formatKm, formatMoney, formatNumber, formatPercent, formatTimeRange, pluralize } from '../domain/format';
 import type { RouteSummary } from '../domain/types';
 import { useOperation } from '../state/OperationProvider';
 import { ChangedTag } from './ChangedTag';
@@ -16,7 +16,7 @@ type Props = { summary: RouteSummary };
 
 function RouteHeader({ summary, isOpen }: Props & { isOpen: boolean }) {
   const { toggleRoute } = useOperation();
-  const { route, vehicle, orders, path } = summary;
+  const { route, vehicle, orders, path, occupancy, weightOccupancy, volumeOccupancy } = summary;
   const setRef = useDroppableHeader(route.id);
 
   return (
@@ -34,18 +34,29 @@ function RouteHeader({ summary, isOpen }: Props & { isOpen: boolean }) {
         <ChevronRight size={16} className="chevron" />
       </span>
       <span className="muted ellipsis">
-        {vehicle.code} {vehicle.type} · {vehicle.plate} · {route.driver}
+        {vehicle.code} {vehicle.type} · {vehicle.plate} · {vehicle.driver || 'sem motorista'}
       </span>
       <span className="route-header__numbers">
         <span>{pluralize(orders.length, 'parada')}</span>
         <span>{formatKm(path.km)}</span>
         <span>{formatDuration(summary.duration)}</span>
-        <span className="push-right">
-          {formatNumber(summary.volume)} / {formatNumber(vehicle.volumeCapacity)} m³
-        </span>
-        <strong className={`text-${summary.level}`}>{formatPercent(summary.volumeOccupancy)}</strong>
+        <strong className="push-right">{formatMoney(summary.cost)}</strong>
       </span>
-      <ProgressBar percent={summary.volumeOccupancy} level={summary.level} />
+      <span className="route-header__numbers">
+        <span>
+          {formatNumber(summary.weight, 0)} / {formatNumber(vehicle.weightCapacity, 0)} kg{' '}
+          <strong className={weightOccupancy === occupancy ? `text-${summary.level}` : ''}>
+            {formatPercent(weightOccupancy)}
+          </strong>
+        </span>
+        <span className="push-right">
+          {formatNumber(summary.volume)} / {formatNumber(vehicle.volumeCapacity)} m³{' '}
+          <strong className={volumeOccupancy === occupancy ? `text-${summary.level}` : ''}>
+            {formatPercent(volumeOccupancy)}
+          </strong>
+        </span>
+      </span>
+      <ProgressBar percent={occupancy} level={summary.level} />
       <LoadNotice summary={summary} />
     </button>
   );

@@ -1,4 +1,4 @@
-import { Boxes, ChartColumn, LayoutDashboard, Package, Route, Settings, Truck } from 'lucide-react';
+import { Boxes, CalendarRange, ChartColumn, LayoutDashboard, Package, Route, Settings, Sprout, Truck } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 
 const PLANNING_PATH = '/planning';
@@ -6,6 +6,8 @@ const PLANNING_PATH = '/planning';
 const ITEMS = [
   { path: '/overview', label: 'Visão geral', Icon: LayoutDashboard },
   { path: '/orders', label: 'Pedidos', Icon: Package },
+  { path: '/products', label: 'Produtos', Icon: Sprout },
+  { path: '/plannings', label: 'Planejamentos', Icon: CalendarRange },
   { path: '/load', label: 'Cubagem', Icon: Boxes },
   { path: PLANNING_PATH, label: 'Roteirização', Icon: Route },
   { path: '/vehicles', label: 'Veículos', Icon: Truck },
