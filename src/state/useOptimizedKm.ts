@@ -12,9 +12,7 @@ export function useOptimizedKm() {
     let isCurrent = true;
 
     async function calculate() {
-      const optimized = await Promise.all(
-        summaries.map(({ orders }) => optimizeOrders(depot!, orders, settings)),
-      );
+      const optimized = await Promise.all(summaries.map(({ orders }) => optimizeOrders(depot!, orders, settings)));
       if (!isCurrent) return;
       setKmByRoute(Object.fromEntries(summaries.map(({ route }, index) => [route.id, optimized[index].km])));
     }

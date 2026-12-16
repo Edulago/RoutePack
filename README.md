@@ -31,6 +31,12 @@ npm run build   # type check and production build
 
 **Every change goes through `domain/plan.ts`.** Dragging, the arrow keys, the order table and the route card all use `moveOrder`, so the rule "an order is in one route only" lives in one place.
 
+**A split order is several parts.** `domain/partialLoad.ts` turns an order that does not travel whole into parts. Each part has its own id and follows the same rules as an order, so dragging and routing did not need a special case. The parts always add up to the order.
+
+**Every save is a new version.** Optimizing or saving never changes an old version. Each version keeps a copy of the depot, orders and vehicles it was calculated with (`snapshot`), so editing a record does not change old results. `revision` tells when an order changed after the version. Plans above the capacity of a vehicle cannot be saved.
+
+**Weight counts as much as volume.** A vehicle is as full as the limit it reaches first (`occupancy`).
+
 **The plan changes while dragging, not only on drop.** That is why the map follows the movement. The plan from before the drag is kept for Undo and Escape.
 
 **Services return promises even in the mock.** Replacing them with an API does not change the pages.
@@ -54,6 +60,10 @@ Code, comments and URLs are in English. Every text the user sees is in Brazilian
 
 ## Limits
 
+- New orders are placed by district, not by street: there is no real geocoding.
 - The street map is a schematic version of Curitiba. Customers, orders, drivers and plates are fictional.
-- Saving keeps the plan in memory. Reloading the page restores the initial data.
-- Optimization is a heuristic (2-opt with relocation). It does not guarantee the best sequence.
+- What the user creates is stored in the browser (`services/mock/storage.ts`). Settings has a button to bring the sample data back. Route settings, such as the departure time, are not stored.
+- The CEP search only knows the addresses of the existing orders.
+- The import reads CSV, not XLSX.
+- The optimization does not split orders. One that fits in no vehicle stays unassigned, to be split by hand.
+- Optimization is a heuristic (sweep to fill the vehicles, 2-opt with relocation for the sequence). It does not guarantee the best plan.

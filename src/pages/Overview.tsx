@@ -1,27 +1,29 @@
 import { TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { VolumeOccupancy } from '../components/Occupancy';
+import { WeightOccupancy } from '../components/Occupancy';
 import { Metric, PageHeader, RouteTag } from '../components/ui';
 import { listAlerts, type Alert } from '../domain/alerts';
-import { formatDate, formatKm, formatNumber, formatPercent, formatTimeRange, formatWeight } from '../domain/format';
+import { formatDate, formatKm, formatMoney, formatNumber, formatPercent, formatTimeRange, formatWeight } from '../domain/format';
 import { countVehicles } from '../domain/plan';
 import { calculateTotals } from '../domain/summary';
-import type { RouteSummary } from '../domain/types';
+import type { Order, RouteSummary } from '../domain/types';
 import { useOperation } from '../state/OperationProvider';
 
+const isWaiting = ({ onHold, isCancelled }: Order) => onHold && !isCancelled;
+
 function DayMetrics() {
-  const { orders, vehicles, plan, summaries, unassignedOrders } = useOperation();
+  const { catalogOrders, planningOrders, vehicles, plan, summaries, unassignedOrders } = useOperation();
   const totals = calculateTotals(summaries);
-  const onHoldCount = orders.filter((order) => order.onHold).length;
+  const onHoldCount = catalogOrders.filter(isWaiting).length;
 
   return (
     <div className="metrics">
       <Metric
-        label="Pedidos do dia"
-        value={orders.length}
+        label="Pedidos do planejamento"
+        value={planningOrders.length}
         detail={`${totals.stops} em rota, ${unassignedOrders.length} sem rota, ${onHoldCount} em espera`}
       />
-      <Metric label="Rotas planejadas" value={totals.routes} detail={`${formatKm(totals.km)} no total`} />
+      <Metric label="Rotas planejadas" value={totals.routes} detail={`${formatKm(totals.km)}, ${formatMoney(totals.cost)}`} />
       <Metric
         label="Veículos disponíveis"
         value={countVehicles(plan, vehicles, 'available')}
@@ -54,11 +56,11 @@ const RouteRow = ({ summary }: { summary: RouteSummary }) => {
       </td>
       <td>
         {vehicle.code} {vehicle.type}
-        <span className="muted block">{route.driver}</span>
+        <span className="muted block">{vehicle.driver}</span>
       </td>
       <td className="number">{orders.length}</td>
       <td>
-        <VolumeOccupancy summary={summary} />
+        <WeightOccupancy summary={summary} />
       </td>
       <td className="number">{formatKm(path.km)}</td>
       <td className="number">{formatTimeRange(departure, end)}</td>
@@ -104,12 +106,14 @@ const AlertItem = ({ alert }: { alert: Alert }) => (
 );
 
 export function Overview() {
-  const { date, orders, summaries, unassignedOrders } = useOperation();
-  const alerts = listAlerts(summaries, unassignedOrders, orders.filter((order) => order.onHold));
+  const { planning, date, catalogOrders, summaries, unassignedOrders, isLoading } = useOperation();
+  const alerts = listAlerts(summaries, unassignedOrders, catalogOrders.filter(isWaiting));
+
+  if (isLoading) return <p className="message">Carregando…</p>;
 
   return (
     <>
-      <PageHeader title="Visão geral" subtitle={`Operação de Curitiba em ${formatDate(date)}`}>
+      <PageHeader title="Visão geral" subtitle={`${planning?.name} em ${formatDate(date)}`}>
         <Link className="button primary" to="/planning">
           Abrir planejamento
         </Link>

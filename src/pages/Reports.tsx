@@ -47,7 +47,7 @@ export function Reports() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ route, orders, volumeOccupancy, duration, volume, km, optimized, saving }) => (
+            {rows.map(({ route, orders, occupancy, duration, volume, km, optimized, saving }) => (
               <tr key={route.id}>
                 <td>
                   <Link to={`/routes/${route.id}`}>
@@ -55,7 +55,7 @@ export function Reports() {
                   </Link>
                 </td>
                 <td className="number">{orders.length}</td>
-                <td className="number">{formatPercent(volumeOccupancy)}</td>
+                <td className="number">{formatPercent(occupancy)}</td>
                 <td className="number">{formatDuration(duration)}</td>
                 <td className="number">{formatKm(km)}</td>
                 <td className="number">{formatKm(optimized)}</td>

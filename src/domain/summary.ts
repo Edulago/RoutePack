@@ -27,9 +27,9 @@ export function calculateArrivals(orders: Order[], legsKm: number[], settings: S
 
 export const isLate = (order: Order, arrival: number) => arrival > order.windowEnd;
 
-function classifyLoad(volumeOccupancy: number, weightOccupancy: number, lowLimit: number): LoadLevel {
-  if (Math.max(volumeOccupancy, weightOccupancy) > 100 + TOLERANCE) return 'exceeded';
-  return volumeOccupancy < lowLimit ? 'low' : 'ok';
+function classifyLoad(occupancy: number, lowLimit: number): LoadLevel {
+  if (occupancy > 100 + TOLERANCE) return 'exceeded';
+  return occupancy < lowLimit ? 'low' : 'ok';
 }
 
 function calculateEnd(arrivals: number[], returnKm: number, settings: Settings) {
@@ -52,6 +52,7 @@ export function summarizeRoute(
   const weight = sumBy(orders, (order) => order.weight);
   const volumeOccupancy = (volume / vehicle.volumeCapacity) * 100;
   const weightOccupancy = (weight / vehicle.weightCapacity) * 100;
+  const occupancy = Math.max(volumeOccupancy, weightOccupancy);
 
   return {
     route,
@@ -62,11 +63,13 @@ export function summarizeRoute(
     departure: settings.departure,
     end,
     duration: end - settings.departure,
+    cost: path.km * vehicle.costPerKm,
     volume,
     weight,
     volumeOccupancy,
     weightOccupancy,
-    level: classifyLoad(volumeOccupancy, weightOccupancy, settings.lowOccupancyLimit),
+    occupancy,
+    level: classifyLoad(occupancy, settings.lowOccupancyLimit),
     lateOrders: orders.filter((order, index) => isLate(order, arrivals[index])),
   };
 }
@@ -79,6 +82,7 @@ export function calculateTotals(summaries: RouteSummary[]) {
     stops: sumBy(summaries, (summary) => summary.orders.length),
     km: sumBy(summaries, (summary) => summary.path.km),
     duration: sumBy(summaries, (summary) => summary.duration),
+    cost: sumBy(summaries, (summary) => summary.cost),
     weight: sumBy(summaries, (summary) => summary.weight),
     volume,
     capacity,

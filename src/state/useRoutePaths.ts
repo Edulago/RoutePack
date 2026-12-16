@@ -24,17 +24,22 @@ export function useRoutePaths(
     if (!depot) return;
 
     async function updatePath(routeId: string, orderIds: string[]) {
-      const key = [...orderIds, returnsToDepot].join('-');
+      const points = getRoutePoints(
+        depot!,
+        orderIds.map((id) => ordersById[id]),
+        returnsToDepot,
+      );
+      // The same order may have another address in another version, so the key is made of places.
+      const key = points.map(({ lon, lat }) => `${lon},${lat}`).join(' ');
       if (requestedKeys.current[routeId] === key) return;
       requestedKeys.current[routeId] = key;
 
-      const orders = orderIds.map((id) => ordersById[id]);
-      const path = await routingService.getPath(getRoutePoints(depot!, orders, returnsToDepot));
+      const path = await routingService.getPath(points);
       if (requestedKeys.current[routeId] !== key) return;
       setPaths((current) => ({ ...current, [routeId]: path }));
     }
 
-    Object.entries(plan).forEach(([routeId, { orderIds }]) => updatePath(routeId, orderIds));
+    Object.entries(plan.routes).forEach(([routeId, { orderIds }]) => updatePath(routeId, orderIds));
   }, [plan, ordersById, depot, returnsToDepot]);
 
   return paths;

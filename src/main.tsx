@@ -7,6 +7,7 @@ import './styles/components.css';
 import './styles/panel.css';
 import './styles/map.css';
 import './styles/pages.css';
+import './styles/forms.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

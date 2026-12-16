@@ -1,3 +1,4 @@
+import { describeExcess } from '../domain/alerts';
 import { formatKmDifference } from '../domain/format';
 import { calculateTotals } from '../domain/summary';
 import { useOperation } from '../state/OperationProvider';
@@ -9,16 +10,24 @@ export function SaveBar() {
 
   const difference = calculateTotals(summaries).km - calculateTotals(savedSummaries).km;
 
+  const exceeded = summaries.find(({ level }) => level === 'exceeded');
+
   return (
     <div className="save-bar">
       <div>
         <strong>Alterações em {changedRouteIds.join(', ')}</strong>
-        <span className="muted">{formatKmDifference(difference)} no total</span>
+        {exceeded ? (
+          <span className="text-exceeded">
+            {exceeded.route.id}: {describeExcess(exceeded)}. Ajuste para salvar
+          </span>
+        ) : (
+          <span className="muted">{formatKmDifference(difference)} no total</span>
+        )}
       </div>
       <button className="button" onClick={discard}>
         Descartar
       </button>
-      <button className="button primary" onClick={save}>
+      <button className="button primary" disabled={Boolean(exceeded)} onClick={save}>
         Salvar
       </button>
     </div>

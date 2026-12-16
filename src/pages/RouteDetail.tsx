@@ -6,7 +6,7 @@ import { LoadNotice } from '../components/LoadNotice';
 import { SaveBar } from '../components/SaveBar';
 import { VolumeOccupancy, WeightOccupancy } from '../components/Occupancy';
 import { Metric, RouteTag, Select } from '../components/ui';
-import { formatDuration, formatKm, formatTimeRange, formatVolume } from '../domain/format';
+import { formatDuration, formatKm, formatMoney, formatTimeRange, formatVolume } from '../domain/format';
 import type { RouteSummary, Vehicle } from '../domain/types';
 import { RouteMap } from '../map/RouteMap';
 import { ChangedTag } from '../routePanel/ChangedTag';
@@ -21,7 +21,7 @@ const toVehicleOption = ({ id, code, type, volumeCapacity, inMaintenance }: Vehi
 });
 
 function VehicleSection({ summary }: { summary: RouteSummary }) {
-  const { vehicles, changeVehicle } = useOperation();
+  const { candidateVehicles, changeVehicle } = useOperation();
   const { route, vehicle } = summary;
 
   return (
@@ -31,13 +31,13 @@ function VehicleSection({ summary }: { summary: RouteSummary }) {
         <Select
           label="Veículo"
           value={vehicle.id}
-          options={vehicles.map(toVehicleOption)}
+          options={candidateVehicles.map(toVehicleOption)}
           onChange={(vehicleId) => changeVehicle(route.id, vehicleId)}
         />
       </div>
       <div>
         <span className="muted">Motorista</span>
-        <strong>{route.driver}</strong>
+        <strong>{vehicle.driver || '–'}</strong>
       </div>
       <div>
         <span className="muted">Volume</span>
@@ -54,7 +54,7 @@ function VehicleSection({ summary }: { summary: RouteSummary }) {
 
 function RouteDetailPanel({ summary }: { summary: RouteSummary }) {
   const { optimizeRoutes } = useOperation();
-  const { route, orders, volume, path, duration, departure, end } = summary;
+  const { route, orders, cost, path, duration, departure, end } = summary;
 
   return (
     <section className="panel wide" aria-label={`Rota ${route.id}`}>
@@ -69,7 +69,7 @@ function RouteDetailPanel({ summary }: { summary: RouteSummary }) {
       <div className="panel__list">
         <div className="metrics compact">
           <Metric label="Paradas" value={orders.length} />
-          <Metric label="Volume total" value={formatVolume(volume)} />
+          <Metric label="Custo" value={formatMoney(cost)} />
           <Metric label="Distância" value={formatKm(path.km)} />
           <Metric label={formatTimeRange(departure, end)} value={formatDuration(duration)} />
         </div>

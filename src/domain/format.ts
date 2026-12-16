@@ -8,6 +8,9 @@ export const formatNumber = (value: number, decimals = 1) =>
 export const formatKm = (value: number) => `${formatNumber(value)} km`;
 export const formatVolume = (value: number) => `${formatNumber(value)} m³`;
 export const formatWeight = (value: number) => `${formatNumber(value, 0)} kg`;
+/** Up to three decimals, for small packages: 0,025 m³. */
+export const formatPackageVolume = (value: number) => `${formatNumber(value, 3)} m³`;
+export const formatMoney = (value: number) => value.toLocaleString(LOCALE, { style: 'currency', currency: 'BRL' });
 export const formatPercent = (value: number) => `${Math.round(value)}%`;
 
 export function formatTime(minutes: number) {

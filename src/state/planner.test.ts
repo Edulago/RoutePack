@@ -9,17 +9,21 @@ import { findInsertPosition, getRoutePoints, optimizeOrders } from './planner';
 const ordersById = indexById(ORDERS);
 const routesById = indexById(ROUTES);
 const vehiclesById = indexById(VEHICLES);
-const getOrders = (routeId: string) => INITIAL_PLAN[routeId].orderIds.map((id) => ordersById[id]);
+const getOrders = (routeId: string) => INITIAL_PLAN.routes[routeId].orderIds.map((id) => ordersById[id]);
 
-async function summarize(routeId: string, orders = getOrders(routeId), vehicleId = INITIAL_PLAN[routeId].vehicleId) {
+async function summarize(
+  routeId: string,
+  orders = getOrders(routeId),
+  vehicleId = INITIAL_PLAN.routes[routeId].vehicleId,
+) {
   const path = await routingService.getPath(getRoutePoints(DEPOT, orders, true));
   return summarizeRoute(routesById[routeId], vehiclesById[vehicleId], orders, path, DEFAULT_SETTINGS);
 }
 
 describe('reference numbers', () => {
   it.each([
-    ['R-101', 84, 88, '51,4 km', '13:42', 'ok', '48,1 km'],
-    ['R-102', 107, 93, '32,5 km', '10:59', 'exceeded', '31,8 km'],
+    ['R-101', 32, 88, '51,4 km', '13:42', 'ok', '48,1 km'],
+    ['R-102', 34, 94, '32,5 km', '10:59', 'ok', '31,8 km'],
   ])('%s', async (routeId, volume, weight, km, end, level, optimizedKm) => {
     const summary = await summarize(routeId);
     const optimized = await optimizeOrders(DEPOT, getOrders(routeId), DEFAULT_SETTINGS);
@@ -38,8 +42,14 @@ it('changing the sequence changes the distance', async () => {
   expect(formatKm(summary.path.km)).toBe('58,6 km');
 });
 
-it('a larger vehicle solves the excess on R-102', async () => {
-  expect((await summarize('R-102', undefined, 'V07')).level).toBe('ok');
+it('the weight limit counts as much as the volume limit', async () => {
+  const summary = await summarize('R-102', undefined, 'V06');
+  expect([summary.level, summary.occupancy]).toEqual(['exceeded', summary.weightOccupancy]);
+});
+
+it('the cost is the distance times the cost per km of the vehicle', async () => {
+  const summary = await summarize('R-102');
+  expect(summary.cost).toBeCloseTo(summary.path.km * vehiclesById.V03.costPerKm);
 });
 
 it('finds the position that adds the least distance', async () => {

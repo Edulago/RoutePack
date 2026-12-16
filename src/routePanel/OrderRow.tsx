@@ -13,12 +13,14 @@ type Props = {
   /** Goes after the name. */
   tag?: ReactNode;
   measures: ReactNode;
-  /** Button outside the draggable area. */
+  /** Third line of text. Makes the row taller. */
+  detail?: ReactNode;
+  /** Buttons outside the draggable area. */
   action?: ReactNode;
 };
 
 /** Row that can be selected, dragged and moved with the arrow keys. Used by routes and by "Unassigned". */
-export function OrderRow({ order, badge, tag, measures, action }: Props) {
+export function OrderRow({ order, badge, tag, measures, detail, action }: Props) {
   const { selectedOrderId, selectOrder, moveStop } = useOperation();
   const { setRef, listeners, isDragging } = useDraggableStop(order.id);
   const element = useRef<HTMLLIElement>(null);
@@ -36,7 +38,7 @@ export function OrderRow({ order, badge, tag, measures, action }: Props) {
   }
 
   return (
-    <li ref={element} className={`stop ${isSelected ? 'selected' : ''} ${isDragging ? 'dragging' : ''}`}>
+    <li ref={element} className={`stop ${isSelected ? 'selected' : ''} ${isDragging ? 'dragging' : ''} ${detail ? 'detailed' : ''}`}>
       <div ref={setRef} className="stop__draggable" {...listeners}>
         <button
           className="stop__grip"
@@ -59,6 +61,7 @@ export function OrderRow({ order, badge, tag, measures, action }: Props) {
             <span className="muted ellipsis">
               {order.address} · {order.district}
             </span>
+            {detail && <span className="ellipsis">{detail}</span>}
           </span>
           {measures}
         </button>

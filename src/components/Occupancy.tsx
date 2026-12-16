@@ -10,20 +10,21 @@ export const ProgressBar = ({ percent, level = '' }: { percent: number; level?: 
   </span>
 );
 
-export const VolumeOccupancy = ({ summary: { volume, vehicle, volumeOccupancy, level } }: Props) => (
+/** The color goes on the limit the vehicle reaches first. The other bar stays neutral. */
+export const VolumeOccupancy = ({ summary: { volume, vehicle, volumeOccupancy, occupancy, level } }: Props) => (
   <span className="occupancy">
-    <ProgressBar percent={volumeOccupancy} level={level} />
-    <strong className={`text-${level}`}>{formatPercent(volumeOccupancy)}</strong>
+    <ProgressBar percent={volumeOccupancy} level={volumeOccupancy === occupancy ? level : ''} />
+    <strong className={volumeOccupancy === occupancy ? `text-${level}` : ''}>{formatPercent(volumeOccupancy)}</strong>
     <span className="muted">
       {formatNumber(volume)} / {formatNumber(vehicle.volumeCapacity)} m³
     </span>
   </span>
 );
 
-export const WeightOccupancy = ({ summary: { weight, vehicle, weightOccupancy } }: Props) => (
+export const WeightOccupancy = ({ summary: { weight, vehicle, weightOccupancy, occupancy, level } }: Props) => (
   <span className="occupancy">
-    <ProgressBar percent={weightOccupancy} />
-    <strong>{formatPercent(weightOccupancy)}</strong>
+    <ProgressBar percent={weightOccupancy} level={weightOccupancy === occupancy ? level : ''} />
+    <strong className={weightOccupancy === occupancy ? `text-${level}` : ''}>{formatPercent(weightOccupancy)}</strong>
     <span className="muted">
       {formatNumber(weight, 0)} / {formatNumber(vehicle.weightCapacity, 0)} kg
     </span>
